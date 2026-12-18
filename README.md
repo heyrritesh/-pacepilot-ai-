@@ -63,6 +63,14 @@ Open `http://127.0.0.1:8787` to:
 - **Run / Endurance:** Upload a free `.gpx` or `.tcx` export (or click *Try Sample 5K Run*) → HR zones, splits, decoupling, TRIMP, and charts.
 - **Optional AI Coach:** Add `GEMINI_API_KEY` to `.env` to enable Gemini coaching commentary automatically (uses an in-memory call counter — no Upstash/Postgres required). Local history is stored in `data/local_history.json` (gitignored).
 
+To run the **Telegram bot** in free local polling mode (no Vercel/QStash/Postgres/Strava required):
+
+```bash
+python scripts/telegram_bot.py
+```
+
+Paste workouts, send `.gpx`/`.tcx` files, run `/sample`, and ask follow-up questions in Telegram for 30 minutes.
+
 ### 1. Prerequisites (Full Cloud / Telegram Bot Mode)
 
 You'll need accounts/credentials from:
