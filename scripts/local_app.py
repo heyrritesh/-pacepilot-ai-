@@ -120,7 +120,7 @@ def _get_gemini_client() -> tuple[GeminiClient | None, str]:
     from google import genai
 
     runner = genai.Client(api_key=api_key)
-    model = (os.getenv("GEMINI_MODEL_ANALYST") or "gemini-2.5-flash").strip()
+    model = (os.getenv("GEMINI_MODEL_ANALYST") or "gemini-3.5-flash-lite").strip()
     return GeminiClient(runner, _GEMINI_COUNTER), model
 
 
