@@ -20,7 +20,7 @@ Twice this session, `vercel dev` came back up "Ready!" but every request 500'd w
 ## What's NOT done yet — the immediate next steps, in order
 
 ```bash
-cd /path/to/strava-trainer
+cd /path/to/pacepilot-ai
 source .venv/bin/activate
 
 # 1. Make sure vercel dev + ngrok are both still running (separate terminals)

@@ -305,7 +305,7 @@ def _handle_command(text: str, chat_id: int, deps: WorkerDeps) -> None:
     args = parts[1] if len(parts) > 1 else ""
 
     if command == "/start":
-        deps.telegram.send_markdown(chat_id, "👋 I'm LiftMate. I'll message you automatically after a run or lifting session, then you can ask me anything about it for 30 minutes. Try /help for commands.")
+        deps.telegram.send_markdown(chat_id, "👋 I'm VayuFit. I'll message you automatically after a run or lifting session, then you can ask me anything about it for 30 minutes. Try /help for commands.")
     elif command == "/help":
         deps.telegram.send_markdown(chat_id, (
             "**Commands**\n- /last — resend the most recent briefing\n- /week — weekly summary\n"

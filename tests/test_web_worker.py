@@ -280,7 +280,7 @@ def test_command_start():
     telegram = FakeTelegram()
     deps = _make_deps(FakeStrava({}), telegram)
     _post({"kind": "telegram_update", "update": {"message": {"chat": {"id": 111}, "text": "/start"}}}, deps)
-    assert "LiftMate" in telegram.sent_markdown[0][1]
+    assert "VayuFit" in telegram.sent_markdown[0][1]
 
 
 def test_command_profile_goal_update():
