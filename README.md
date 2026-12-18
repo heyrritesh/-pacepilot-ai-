@@ -50,7 +50,20 @@ tests/                 165+ tests, pure-logic modules covered thoroughly
 
 ## Setup
 
-### 1. Prerequisites
+### Free Local Mode (No Strava API, No Telegram, No Cloud DB needed)
+
+Strava requires a paid subscription to create an API app. To run VayuFit 100% free with zero external accounts:
+
+```bash
+python scripts/local_app.py
+```
+
+Open `http://127.0.0.1:8787` to:
+- **Strength:** Paste any Hevy / plain-text workout → full metrics, PR tracking, progressive overload, and matplotlib charts.
+- **Run / Endurance:** Upload a free `.gpx` or `.tcx` export (or click *Try Sample 5K Run*) → HR zones, splits, decoupling, TRIMP, and charts.
+- **Optional AI Coach:** Add `GEMINI_API_KEY` to `.env` to enable Gemini coaching commentary automatically (uses an in-memory call counter — no Upstash/Postgres required). Local history is stored in `data/local_history.json` (gitignored).
+
+### 1. Prerequisites (Full Cloud / Telegram Bot Mode)
 
 You'll need accounts/credentials from:
 - **Telegram**: a bot token from [@BotFather](https://t.me/BotFather) (`/newbot`), plus your own numeric chat ID (message [@userinfobot](https://t.me/userinfobot) to get it)
