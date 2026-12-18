@@ -16,6 +16,7 @@ from app.render.telegram import CAPTION_LIMIT, chunk_caption, render_message, st
 
 class TelegramClient:
     def __init__(self, bot_token: str, http_client: httpx.Client | None = None) -> None:
+        self._token = bot_token
         self._base = f"https://api.telegram.org/bot{bot_token}"
         self._http = http_client or httpx.Client(timeout=15.0)
 
@@ -82,3 +83,12 @@ class TelegramClient:
         """Read-only bot identity check — confirms the token is valid without
         sending anything to any chat. Useful for smoke-testing credentials."""
         return self._post("getMe", json={})
+
+    def download_file(self, file_id: str) -> bytes:
+        meta = self._post("getFile", json={"file_id": file_id})
+        if not meta.get("ok"):
+            raise RuntimeError(f"Telegram getFile failed: {meta}")
+        file_path = meta["result"]["file_path"]
+        resp = self._http.get(f"https://api.telegram.org/file/bot{self._token}/{file_path}")
+        resp.raise_for_status()
+        return resp.content

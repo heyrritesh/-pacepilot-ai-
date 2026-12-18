@@ -46,7 +46,9 @@ def build_queue(settings: Settings) -> QStashQueue:
     return QStashQueue(settings.qstash_token)
 
 
-def build_strava_client(settings: Settings, db: Database, redis: UpstashRedis) -> StravaClient:
+def build_strava_client(settings: Settings, db: Database, redis: UpstashRedis) -> StravaClient | None:
+    if not (settings.strava_client_id and settings.strava_client_secret):
+        return None
     cipher = TokenCipher(settings.encryption_key)
     token_store = PostgresTokenStore(db, cipher)
     return StravaClient(

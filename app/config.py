@@ -20,11 +20,11 @@ class Settings(BaseSettings):
     telegram_webhook_secret: str
     telegram_owner_chat_id: int
 
-    # ── Strava ────────────────────────────────────────────
-    strava_client_id: str
-    strava_client_secret: str
-    strava_verify_token: str
-    strava_athlete_id: int
+    # ── Strava (optional — leave blank for Strava-free mode) ──
+    strava_client_id: str = ""
+    strava_client_secret: str = ""
+    strava_verify_token: str = ""
+    strava_athlete_id: int | None = None
     strava_api_base: str = "https://www.strava.com/api/v3"
     # Set after running scripts/setup_strava_webhook.py — Strava returns this
     # subscription id, which the webhook POST handler validates against
@@ -33,9 +33,9 @@ class Settings(BaseSettings):
 
     # ── Gemini ────────────────────────────────────────────
     gemini_api_key: str
-    gemini_model_orchestrator: str = "gemini-3.1-flash-lite"
-    gemini_model_analyst: str = "gemini-3.5-flash"
-    gemini_model_conversation: str = "gemini-3.5-flash"
+    gemini_model_orchestrator: str = "gemini-3.5-flash-lite"
+    gemini_model_analyst: str = "gemini-3.5-flash-lite"
+    gemini_model_conversation: str = "gemini-3.5-flash-lite"
     gemini_daily_call_cap: int = 200
 
     # ── Storage ───────────────────────────────────────────
@@ -66,7 +66,7 @@ class Settings(BaseSettings):
     distance_unit: Literal["km", "mi"] = "km"
     training_goal: str = "Hybrid — lifting + running, general fitness"
 
-    @field_validator("strava_subscription_id", "max_hr", "resting_hr", "lthr", "bodyweight_kg", mode="before")
+    @field_validator("strava_athlete_id", "strava_subscription_id", "max_hr", "resting_hr", "lthr", "bodyweight_kg", mode="before")
     @classmethod
     def _blank_string_is_none(cls, v):
         # An unset numeric env var (e.g. STRAVA_SUBSCRIPTION_ID= before the
@@ -85,10 +85,17 @@ class Settings(BaseSettings):
             )
         return v
 
-    @field_validator("telegram_webhook_secret", "strava_verify_token", "internal_api_secret")
+    @field_validator("telegram_webhook_secret", "internal_api_secret")
     @classmethod
     def _min_secret_length(cls, v: str) -> str:
         if len(v) < 16:
+            raise ValueError("This secret is too short — use at least 16 random characters.")
+        return v
+
+    @field_validator("strava_verify_token")
+    @classmethod
+    def _optional_strava_secret_length(cls, v: str) -> str:
+        if v and len(v) < 16:
             raise ValueError("This secret is too short — use at least 16 random characters.")
         return v
 

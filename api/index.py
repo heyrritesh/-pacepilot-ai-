@@ -29,7 +29,7 @@ _db = Database(settings.database_url)
 _redis = UpstashRedis(settings.upstash_redis_rest_url, settings.upstash_redis_rest_token)
 _event_log = EventLog(_db)
 _queue = QStashQueue(settings.qstash_token)
-_worker_url = f"{settings.app_url}/api/worker"
+_worker_url = f"{settings.app_url.rstrip('/')}/api/worker"
 _token_store = PostgresTokenStore(_db, TokenCipher(settings.encryption_key))
 _telegram = TelegramClient(settings.telegram_bot_token)
 _worker_deps = build_worker_deps(settings)
@@ -41,9 +41,13 @@ def _check_cron_auth(headers: dict) -> bool:
 
 def _route_get(path: str, environ: dict) -> WebResponse:
     if path == "/api/webhook/strava":
+        if not settings.strava_verify_token:
+            return WebResponse.json(503, {"error": "strava not configured"})
         return strava_webhook.handle_get(read_query(environ), verify_token=settings.strava_verify_token)
 
     if path == "/api/oauth/strava/callback":
+        if not (settings.strava_client_id and settings.strava_client_secret):
+            return WebResponse.json(503, {"error": "strava not configured"})
         return oauth_callback.handle_get(
             read_query(environ),
             consume_state=lambda state: consume_oauth_state(_redis, state),
@@ -69,6 +73,8 @@ def _route_get(path: str, environ: dict) -> WebResponse:
 
 def _route_post(path: str, environ: dict) -> WebResponse:
     if path == "/api/webhook/strava":
+        if settings.strava_athlete_id is None:
+            return WebResponse.json(503, {"error": "strava not configured"})
         return strava_webhook.handle_post(
             read_body(environ),
             expected_subscription_id=settings.strava_subscription_id or -1,
